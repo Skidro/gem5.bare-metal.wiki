@@ -22,7 +22,19 @@ are coprocessor registers.
 ```
 - The particular instruction which is causing problem to Gem5 is the following (**From Qplus**):
     
-      > mcr     p15, 4, r1, c1, c0, 0
+      > mcr     p15 ...
     
-      From ARM documentation, it seems that p15 coprocessor handles the memory sub-system (MMU etc.)
+      From ARM documentation, it seems that p15 coprocessor generally handles the memory sub-system (MMU etc.) and system configuration and control.
 - Send an email on Gem5 mailing list about the issue
+
+---
+## Update
+After further debugging, I have found out that not every **mcr** instruction causes Gem5 to behave abruptly. The particular **mcr** instruction which makes Gem5 malfunction in Qplus is the following:
+    
+> mcr     p15, 0, r2, c12, c0, 0
+
+From [ARM documentation] (http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.ddi0388e/CIHHCFFD.html), it appears that the above instruction performs the following operation:
+    
+> With **MCR** using co-processor 15, when opcode1 and opcode are **0**, CRn is **C12** and CRm is **C0**, the address stored in Rt is used as **Vector Table Base Address**.
+
+With this information in hand, we can say that Gem5 crashes when host OS tries to modify the default **Vector Table Base Address**.
