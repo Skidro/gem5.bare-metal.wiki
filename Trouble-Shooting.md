@@ -38,3 +38,12 @@ From [ARM documentation] (http://infocenter.arm.com/help/index.jsp?topic=/com.ar
 > With **MCR** using co-processor 15, when opcode1 and opcode are **0**, CRn is **C12** and CRm is **C0**, the address stored in Rt is used as **Vector Table Base Address**.
 
 With this information in hand, we can say that Gem5 crashes when host OS tries to modify the default **Vector Table Base Address**.
+
+The same scenario occurs with FreeRTOS. In FreeRTOS, the instruction which causes the crash is the following:
+```
+	__asm volatile(
+			" mcr p15, 0, %[vbar], c12, c0, 0 			\n"
+			: : [vbar] "r" (pulDest) :
+			);
+```
+which also tries to modify the **Vector Table Base Address**.
