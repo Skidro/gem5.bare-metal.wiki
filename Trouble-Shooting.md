@@ -28,7 +28,7 @@ are coprocessor registers.
 - Send an email on Gem5 mailing list about the issue
 
 ---
-## Update
+### Update - I
 After further debugging, I have found out that not every **mcr** instruction causes Gem5 to behave abruptly. The particular **mcr** instruction which makes Gem5 malfunction in Qplus is the following:
     
 > mcr     p15, 0, r2, c12, c0, 0
@@ -47,3 +47,28 @@ The same scenario occurs with FreeRTOS. In FreeRTOS, the instruction which cause
 			);
 ```
 which also tries to modify the **Vector Table Base Address**.
+
+---
+### Update - II
+In FreeRTOS, the above problem was resolved by simply commenting out the culprit statement since it serves no purpose for the following reason:
+
+- Vector table base address for Core-0 is default i.e. 0x0000_0000
+
+However, **__this fix won't work in multicore__**.
+
+---
+## Issue - 2
+It seems that Gem5 doesn't allow GIC to be configured in a way it is configured in FreeRTOS. FreeRTOS is important in this case since the GIC setup and handling routines in Qplus are derived from FreeRTOS port for Cortex-A9. The following warning is produced by Gem5 when GIC ISER (Interrupt Set Enable Register) is written:
+
+```
+warn: GIC N:N mode selected and not supported at this time
+```
+
+Then the following messages are repeatedly printed once the timer interrupt is enabled:
+
+```
+warn: Warning, power() function is quite slow for large exponents
+warn: power() overflowed!
+```
+
+It seems that the system gets stuck at this point since gdb becomes unable to single-step. 
