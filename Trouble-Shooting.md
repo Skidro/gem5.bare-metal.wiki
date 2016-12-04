@@ -131,3 +131,14 @@ Timer-Interval     = ( (99 + 1) x (1999 + 1) ) / 1000_000
                    = ( 100 x 2000 ) / 1000_000
                    = 2 / 10
 ```
+
+___
+### Update - II
+It seems that the IRQ does get fired when the timer expires. It was verified by performing the following experiment:
+
+- Programmed the timer in single-shot mode
+- Programmed the timer load factor as a multiple of Peripheral Clock (Significance?)
+- Placed a break-point in the IRQ Handler
+- Placed a break-point in the Timer ISR
+
+Upon execution, both the break-points placed above get hit and the system wide OS tick count gets incremented. Gem5 still produces the warning mentioned earlier but it is produced only once.
