@@ -1,1 +1,3 @@
-Gem5 + RTOS @ CSL-KU
+---
+![CSL-KU](http://www.ittc.ku.edu/~cczhong/KUlogo.png)
+---
