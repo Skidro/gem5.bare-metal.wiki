@@ -132,7 +132,7 @@ Timer-Interval     = ( (99 + 1) x (1999 + 1) ) / 1000_000
                    = 2 / 10
 ```
 
-___
+---
 ### Update - II
 It seems that the IRQ does get fired when the timer expires. It was verified by performing the following experiment:
 
@@ -142,3 +142,7 @@ It seems that the IRQ does get fired when the timer expires. It was verified by 
 - Placed a break-point in the Timer ISR
 
 Upon execution, both the break-points placed above get hit and the system wide OS tick count gets incremented. Gem5 still produces the warning mentioned earlier but it is produced only once.
+
+---
+### Status
+Finally succeeded in running FreeRTOS on Gem5 with contex-switching and preemption (like in QEMU) after tweaking the timer parameters in such a way that the above mentioned warnings don't appear. 👍 
