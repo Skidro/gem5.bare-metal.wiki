@@ -1,1 +1,1 @@
-_This page details the issues / problems encountered while making an RTOS (FreeRTOS - Qplus) run on Gem5 in bare-metal full-system simulation mode_
+_This page details the issues and problems encountered while making an RTOS (FreeRTOS - Qplus) run on Gem5 in bare-metal full-system simulation mode_
