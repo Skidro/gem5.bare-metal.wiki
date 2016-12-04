@@ -72,3 +72,62 @@ warn: power() overflowed!
 ```
 
 It seems that the system gets stuck at this point since gdb becomes unable to single-step. 
+
+---
+### Update - I
+It seems that the source of the problem is the following statement:
+
+```
+*(portSYSTICK_CONTROL) = ( SYSTICK_PRESCALE << 8 ) | portSYSTICK_CTRL_ENABLE_PERIODIC_INTERRUPTS;
+
+=> portSYSTICK_CONTROL = portSYSTICK_BASE + 0x08
+                       = portPERIPH_BASE  + 0x600 + 0x08
+                       = 0x1F00_0000      + 0x600 + 0x08
+   L.H.S.              = *( (volatile unsigned long *) 0x1F00_0608)
+
+=> SYSTICK_PRESCALE    = 99 (0x63)
+=> R.H.S.              = (0x63 << 8) | 0x0000_0007
+                       = 0x0000_6307
+
+```
+
+This statement does the following (**Reference - ARM Cortex-A9 TRM | Rev - r3p0 | Section - Timer Control Register**):
+
+| Bits | Description |
+| :--- | :--- |
+| 8 - 15 | Sets the pre-scale factor for timer to : 99 |
+| 2 | Enables the generation of interrupt (Vector : 29) upon timer expiry |
+| 1 | Sets the timer mode to auto-reload i.e. timer is restored to the initial load value upon expiry |
+| 0 | Enables the timer |
+
+Before the execution of the statement under investigation, the load factor for the timer is set to the following value:
+
+```
+*(portSYSTICK_LOAD)   = (configCPU_CLOCK_HZ / configTICK_RATE_HZ ) - 1UL;
+
+=> portSYSTICK_LOAD   = portSYSTICK_BASE + 0x00
+                      = portPERIPH_BASE  + 0x600 + 0x00
+                      = 0x1F00_0000      + 0x600 + 0x00
+   L.H.S.             = *( (volatile unsigned long *) 0x1F00_0600
+
+=> configTICK_RATE_HZ = 1000
+   configCPU_CLOCK_HZ = 2000_000
+   R.H.S.             = ( 2000_000 / 1000 ) - 1
+                      = ( 2000 ) - 1
+                      = 1999 (Timer Load Value)
+```
+
+According to Cortex-A9 TRM (**Section - 4.1.1**), the following equation governs the timer expiration:
+
+```
+Timer-Interval = ( (Prescalar-Value + 1) x (Load-Value + 1) ) / PERIPH_CLK
+
+In our case:
+=> Prescalar-Value = 99
+=> Load-Value      = 1999
+=> Periphal-Clock  = configCPU_CLOCK_HZ / 2 = 2000_000 / 2 = 1000_000
+
+Timer-Interval     = ( (99 + 1) x (1999 + 1) ) / 1000_000
+                   = ( 100 x 2000 ) / 1000_000
+                   = 2 / 10
+```
