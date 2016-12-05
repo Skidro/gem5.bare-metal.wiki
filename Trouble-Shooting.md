@@ -146,3 +146,31 @@ Upon execution, both the break-points placed above get hit and the system wide O
 ---
 ### Status
 Finally succeeded in running FreeRTOS on Gem5 with contex-switching and preemption (like in QEMU) after tweaking the timer parameters in such a way that the above mentioned warnings don't appear. 👍 
+
+---
+## Issue - 3
+After making FreeRTOS on Gem5, the road map for making Qplus run is clear:
+- Update the Qplus linker map such that vector table gets placed at the start of memory by default. This might be a little bit different from the FreeRTOS procedure since Qplus places the vector table at a random location inside the text region.
+- Configure the SYSTICK timer and os tick granularity to make the kernel run inside Gem5 at a reasonable speed (Only for demonstration)
+
+---
+### Update - I
+Linker map of Qplus was modified in the following [commit](https://github.com/dependableSW/SYNDICATE/commit/d3351081fd7557d8bb1e1a1828641b5b48cb538a).
+
+**Summary of Commit**
+
+- Declared the "start" section as containing word-length long code instructions
+- Declared the global "__vector" in entry file and made it the entry-point in the linker script
+- Placed the "__vector" table at the start of the "start" section
+- Made the first-exception vector a jump to "_qplus_reset"; so that the kernel jumps to the reset handler upon reset exception
+- Commented out the instructions to modify the vector table base-address inside the entry file
+- Verified that the Qplus kernel still runs correctly inside QEMU after these changes
+- Verified that Gem5 gets past the previous exception point while running Qplus after these changes
+
+---
+### Update - II
+It seems that the kernel gets stuck during **qplus_partition_init ()** routine. However, upon further investigation, It was found that the kernel is busy zeroing out the memory during this period and the process is so slow that it seems stuck. Since memory zeroing is not required in simulated and emulated environment, these instructions were commented out in order to speed up the kernel execution.
+
+---
+### Update - III
+Something in the routine **qplus_thread_init ()** is causing a bad-address access exception inside Gem5. This needs to be further investigated. It might be due to the reason that Qplus uses more memory (under the current setting) then it is allowed to use inside Gem5.
