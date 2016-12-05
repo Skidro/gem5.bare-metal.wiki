@@ -1,8 +1,8 @@
 ## Issue - 1
-    
 Gem5 doesn't seem to be able to handle the **mcr** instruction. This behavior has been observed both with qplus as well as FreeRTOS; albeit a little bit differently. In FreeRTOS, **mcr** is executed via inline assembly from c-source and Gem5 crashes immediately when that instruction is executed. In case of qplus, the **mcr** instruction is encountered in the **entry.S** routine. When this instruction is executed in Gem5, the code apparently jumps a couple of instructions back and then the instruction is tried again; creating an infinite loop.
     
 - Figure out what **mcr** does and if it can be avoided
+
 ```    
 mcr instruction is used in ARM for moving data to co-processor. The decoding of this instruction is presented below:
 MCR{cond} coproc, #opcode1, Rt, CRn, CRm{, #opcode2}
@@ -19,6 +19,7 @@ Rt
 is an ARM source register. Rt must not be PC.
 CRn, CRm
 are coprocessor registers.
+
 ```
 - The particular instruction which is causing problem to Gem5 is the following (**From Qplus**):
     
@@ -40,12 +41,14 @@ From [ARM documentation] (http://infocenter.arm.com/help/index.jsp?topic=/com.ar
 With this information in hand, we can say that Gem5 crashes when host OS tries to modify the default **Vector Table Base Address**.
 
 The same scenario occurs with FreeRTOS. In FreeRTOS, the instruction which causes the crash is the following:
+
 ```
 	__asm volatile(
 			" mcr p15, 0, %[vbar], c12, c0, 0 			\n"
 			: : [vbar] "r" (pulDest) :
 			);
 ```
+
 which also tries to modify the **Vector Table Base Address**.
 
 ---
