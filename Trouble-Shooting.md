@@ -174,3 +174,9 @@ It seems that the kernel gets stuck during **qplus_partition_init ()** routine. 
 ---
 ### Update - III
 Something in the routine **qplus_thread_init ()** is causing a bad-address access exception inside Gem5. This needs to be further investigated. It might be due to the reason that Qplus uses more memory (under the current setting) then it is allowed to use inside Gem5.
+
+Upon further investigation, it was found that the problem was indeed arising because of accessing out-of-bound memory however it was because of a statement left over from "arndale" port in the function "qplus_context_create ()" routine. More precisely, the following statement was causing the exception:
+
+> qplus_bsp_mem_pset(0x90150000); // for arndale
+
+After commenting out the above statement, Qplus reached the point where timer interrupt is configured; a point where Gem5 starts producing the power-overflow warning.
