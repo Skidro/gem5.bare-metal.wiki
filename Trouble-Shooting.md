@@ -180,3 +180,9 @@ Upon further investigation, it was found that the problem was indeed arising bec
 > qplus_bsp_mem_pset(0x90150000); // for arndale
 
 After commenting out the above statement, Qplus reached the point where timer interrupt is configured; a point where Gem5 starts producing the power-overflow warning.
+
+---
+### Update - IV
+A number of changes had to be made in the timer configuration routine and also in the Qplus kernel configuration of major frame length, partition slot length and period and capacity of each thread in each partition; in order to make Qplus run inside Gem5 at a reasonable pace. This goal was accomplished, however the exact effect of the changes implemented in the timer configuration on the kernel scheduling has not been analyzed. 
+
+All the changes made for this update have been [committed](https://github.com/dependableSW/SYNDICATE/commit/24c67cc5a99bf37413959f2b99c70695a6832c4d) to Qplus repository under the "devel" branch. Qplus is now fully functional on Gem5. 👍 
